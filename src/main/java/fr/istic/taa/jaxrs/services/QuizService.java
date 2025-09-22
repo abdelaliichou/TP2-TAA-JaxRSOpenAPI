@@ -1,0 +1,103 @@
+package fr.istic.taa.jaxrs.services;
+
+import fr.istic.taa.jaxrs.dao.PlayerDao;
+import fr.istic.taa.jaxrs.dao.QuizDao;
+import fr.istic.taa.jaxrs.model.Participation;
+import fr.istic.taa.jaxrs.model.Player;
+import fr.istic.taa.jaxrs.model.Question;
+import fr.istic.taa.jaxrs.model.Quiz;
+
+import java.util.List;
+
+public class QuizService implements fr.istic.taa.jaxrs.facade.QuizDao {
+
+    // TODO same communication logic with the dao classes as we did the playerService class
+
+    private final QuizDao quizDao;
+    private final PlayersService playersService;
+
+    public QuizService(QuizDao quizDao) {
+        this.quizDao = quizDao;
+        this.playersService = new PlayersService(new PlayerDao());
+    }
+
+    public Quiz findOne(Long id) {
+        if (id == null) {
+            return null;
+        }
+
+        return quizDao.findOne(id);
+    }
+
+    public List<Quiz> findAll() {
+        return quizDao.findAll();
+    }
+
+    public void save(Quiz entity) {
+        if (entity == null) {
+            return;
+        }
+
+        quizDao.save(entity);
+    }
+
+    public Quiz update(Quiz entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return quizDao.update(entity);
+    }
+
+    public void delete(Quiz entity) {
+        if (entity == null) {
+            return;
+        }
+
+        quizDao.delete(entity);
+    }
+
+    public void deleteById(Long entityId) {
+        if (entityId == null) {
+            return;
+        }
+
+        quizDao.deleteById(entityId);
+    }
+
+    @Override
+    public List<Quiz> findByAuteur(Long auteurId) {
+        return List.of();
+    }
+
+    @Override
+    public List<Question> findQuestionsByQuiz(Long quizId) {
+        return List.of();
+    }
+
+    @Override
+    public List<Participation> findParticipationsByQuiz(Long quizId) {
+        return List.of();
+    }
+
+    @Override
+    public Quiz createQuiz(Long authorId, String titre, String description) {
+        Player author = playersService.findOne(authorId);
+        if (author == null) {
+            // no player found with this ID
+            return null;
+        }
+
+        Quiz quiz = new Quiz(titre, description);
+        quiz.setAuthor(author);
+        save(quiz);
+        return quiz;
+    }
+
+    @Override
+    public void addQuestionToQuiz(Long quizId, Question question) {}
+
+    @Override
+    public void removeQuestionFromQuiz(Long quizId, Long questionId) {}
+
+}
